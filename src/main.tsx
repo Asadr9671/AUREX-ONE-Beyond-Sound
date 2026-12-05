@@ -7,6 +7,9 @@ import Lenis from "lenis";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/space-grotesk/wght.css";
 import "./style.css";
+import "./story.css";
+import { useStoryTime } from "./useStoryTime";
+import { PhoneShot, usePhoneLayout } from "./PhoneShot";
 import Viewer from "./Viewer";
 import AudioLab from "./AudioLab";
 import { Cart, loadBag } from "./Cart";
@@ -71,18 +74,17 @@ function Swatches({
   );
 }
 function App() {
+  const phone = usePhoneLayout();
+  const { time: storyTime, phase, hours } = useStoryTime(phone);
   const reduced = useReducedMotion(),
     [menu, setMenu] = useState(false),
     [bag, setBag] = useState(loadBag),
     [open, setOpen] = useState(false),
     [finish, finishSet] = useState(1),
-    [progress, setProgress] = useState(0),
-    [loaded, setLoaded] = useState(0),
-    [live, setLive] = useState(false),
-    [hours, setHours] = useState(60);
+    [loaded, setLoaded] = useState(0);
+
   const hero = useRef<HTMLElement>(null),
     story = useRef<HTMLElement>(null),
-    energy = useRef<HTMLElement>(null),
     lenis = useRef<Lenis | null>(null),
     menuBtn = useRef<HTMLButtonElement>(null);
   const [nav, setNav] = useState("overview");
@@ -100,7 +102,7 @@ function App() {
       if (alive) setLoaded(++done);
     };
     const img = new Image();
-    img.src = "/images/hero.webp";
+    img.src = "/images/product.webp";
     void img.decode().then(mark, mark);
     void document.fonts.ready.then(mark, mark);
     return () => {
@@ -116,23 +118,15 @@ function App() {
     const tick = (time: number) => scroll?.raf(time * 1000);
     gsap.ticker.add(tick);
     const context = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: story.current,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (s) => setProgress(s.progress),
-      });
       if (!reduced) {
-        gsap.utils
-          .toArray<HTMLElement>(".reveal")
-          .forEach((el) =>
-            gsap.from(el, {
-              y: 26,
-              opacity: 0.15,
-              duration: 0.8,
-              scrollTrigger: { trigger: el, start: "top 94%" },
-            }),
-          );
+        gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) =>
+          gsap.from(el, {
+            y: 26,
+            opacity: 0.15,
+            duration: 0.8,
+            scrollTrigger: { trigger: el, start: "top 94%" },
+          }),
+        );
         gsap.from(".life", {
           clipPath: "inset(7% 4%)",
           scrollTrigger: {
@@ -157,13 +151,6 @@ function App() {
             },
           },
         );
-        const stat = { n: 0 };
-        gsap.to(stat, {
-          n: 60,
-          duration: 1.5,
-          onUpdate: () => setHours(Math.round(stat.n)),
-          scrollTrigger: { trigger: energy.current, start: "top 90%" },
-        });
       }
     });
     const obs = new IntersectionObserver(
@@ -200,7 +187,6 @@ function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [menu]);
-  const phase = progress < 0.23 ? 0 : progress < 0.72 ? 1 : 2;
   const storyTitles = [
     "Form follows feeling.",
     "Inside the sound.",
@@ -219,7 +205,6 @@ function App() {
   ];
   const setFinish = (i: number) => {
     finishSet(i);
-    setLive(true);
   };
   return (
     <>
@@ -277,30 +262,19 @@ function App() {
           </button>
         </div>
       </header>
-      <main id="main">
-        <section
-          ref={hero}
-          id="overview"
-          className={"hero " + (live ? "live" : "")}
-          onPointerMove={(e) => {
-            if (!reduced && e.pointerType === "mouse")
-              hero.current?.style.setProperty(
-                "--mx",
-                (e.clientX / innerWidth - 0.5) * 6 + "px",
-              );
-          }}
-        >
-          <img
-            className="hero-image"
-            src="/images/hero.webp"
-            alt="Floating AUREX ONE headphones with brushed titanium earcups and black leather cushions"
-            fetchPriority="high"
-          />
-          {live && (
-            <div className="hero-view">
-              <Viewer finish={finish} mode="shop" />
+      <main
+        id="main"
+        className={phone ? "scroll-film phone-film" : "scroll-film"}
+      >
+        {!phone && (
+          <div className="stage-track">
+            <div className="product-stage">
+              <Viewer finish={finish} storyTime={storyTime} />
             </div>
-          )}
+          </div>
+        )}
+        <section ref={hero} id="overview" className="hero">
+          {phone && <PhoneShot shot={0} finish={finish} />}
           <div className="hero-content">
             <div className="hero-kicker">
               <i /> AUREX ONE
@@ -367,23 +341,6 @@ function App() {
               <i />
               Scroll to explore
             </a>
-            <button
-              className="view-toggle"
-              onClick={() => setLive(!live)}
-              aria-pressed={live}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 20 20"
-                stroke="currentColor"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path d="m10 1 8 4.5v9L10 19l-8-4.5v-9zm0 9 8-4.5M10 10 2 5.5m8 4.5v9" />
-              </svg>
-              {live ? "Studio view" : "View in 3D"}
-            </button>
           </div>
         </section>
         <div className="feature-strip">
@@ -402,58 +359,89 @@ function App() {
           ))}
         </div>
         <section ref={story} id="engineering" className="engineering">
-          <div className="sticky">
-            <div className="story-text">
-              <p className="eyebrow">Product engineering</p>
-              <h2>{storyTitles[phase]}</h2>
-              <p>{storyCopy[phase]}</p>
-              <div className="phase-list">
-                {["Silhouette", "Exploded view", "Materials"].map(
-                  (label, i) => (
-                    <button
-                      key={label}
-                      aria-pressed={phase === i}
-                      onClick={() => {
-                        const s = story.current!;
-                        const top =
-                          s.offsetTop +
-                          (s.offsetHeight - innerHeight) * [0.05, 0.5, 0.93][i];
-                        if (lenis.current) lenis.current.scrollTo(top);
-                        else scrollTo(0, top);
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ),
-                )}
+          {phone ? (
+            storyTitles.map((title, i) => (
+              <article
+                className="phone-engineering"
+                key={title}
+                id={"engineering-" + i}
+              >
+                <p className="eyebrow">Product engineering</p>
+                <h2>{title}</h2>
+                <PhoneShot shot={i + 1} finish={finish} />
+                <p>{storyCopy[i]}</p>
+                <div
+                  className="phone-phases"
+                  role="navigation"
+                  aria-label={title + " chapters"}
+                >
+                  {["Silhouette", "Exploded view", "Materials"].map(
+                    (name, j) => (
+                      <a
+                        key={name}
+                        href={"#engineering-" + j}
+                        aria-current={i === j ? "step" : undefined}
+                      >
+                        {name}
+                      </a>
+                    ),
+                  )}
+                </div>
+              </article>
+            ))
+          ) : (
+            <div className="sticky">
+              <div className="story-text">
+                <p className="eyebrow">Product engineering</p>
+                <h2>{storyTitles[phase]}</h2>
+                <p>{storyCopy[phase]}</p>
+                <div className="phase-list">
+                  {["Silhouette", "Exploded view", "Materials"].map(
+                    (label, i) => (
+                      <button
+                        key={label}
+                        aria-pressed={phase === i}
+                        onClick={() => {
+                          const s = story.current!;
+                          const top =
+                            s.offsetTop +
+                            (s.offsetHeight - innerHeight) *
+                              [0.05, 0.5, 0.93][i];
+                          if (lenis.current) lenis.current.scrollTo(top);
+                          else scrollTo(0, top);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+              <div className="engineering-model">
+                <span className="annotation">
+                  {
+                    [
+                      "Padded crown",
+                      "Dynamic driver · 40 mm",
+                      "Brushed titanium",
+                    ][phase]
+                  }
+                </span>
               </div>
             </div>
-            <div className="engineering-model">
-              <Viewer
-                finish={finish}
-                mode={phase === 2 ? "materials" : "engineering"}
-                progress={Math.min(1, Math.max(0, (progress - 0.16) / 0.57))}
-              />
-              <span className="annotation">
-                {
-                  [
-                    "Padded crown",
-                    "Dynamic driver · 40 mm",
-                    "Brushed titanium",
-                  ][phase]
-                }
-              </span>
-            </div>
-          </div>
+          )}
         </section>
-        <AudioLab />
-        <section className="energy section" ref={energy}>
+        <AudioLab
+          shot={phone ? <PhoneShot shot={4} finish={finish} /> : undefined}
+        />
+        <section className="energy section">
           <div className="reveal">
             <p className="eyebrow">Battery performance</p>
             <h2>Stay immersed.</h2>
             <p>Up to sixty hours of listening on a single charge.</p>
             <small>Concept specification</small>
           </div>
+          {phone && <PhoneShot shot={5} finish={finish} />}
           <div className="energy-meter">
             <strong>
               {hours}
@@ -481,7 +469,7 @@ function App() {
           </div>
         </section>
         <section id="shop" className="shop section">
-          <Viewer mode="shop" finish={finish} />
+          {phone && <PhoneShot shot={7} finish={finish} />}
           <div>
             <p className="eyebrow">Wireless over-ear headphones</p>
             <h2>AUREX ONE</h2>

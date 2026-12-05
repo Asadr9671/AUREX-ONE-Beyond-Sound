@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-export default function AudioLab() {
+export default function AudioLab({
+  shot,
+}: {
+  shot?: import("react").ReactNode;
+}) {
   const [active, setActive] = useState(false),
     [quiet, setQuiet] = useState(false),
     [error, setError] = useState(""),
@@ -155,6 +159,7 @@ export default function AudioLab() {
         </button>
         {error && <p role="status">{error}</p>}
       </div>
+      {shot}
       <div className="audio-panel">
         <canvas ref={canvas} aria-label="Spatial sound wave visualization" />
         <label>

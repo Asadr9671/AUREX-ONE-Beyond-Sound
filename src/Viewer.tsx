@@ -22,12 +22,10 @@ class Guard extends Component<
 }
 export default function Viewer({
   finish,
-  mode,
-  progress = 0,
+  storyTime,
 }: {
   finish: number;
-  mode: "engineering" | "materials" | "shop";
-  progress?: number;
+  storyTime: { current: number };
 }) {
   const host = useRef<HTMLDivElement>(null),
     [ready, setReady] = useState(false);
@@ -79,7 +77,7 @@ export default function Viewer({
       <Guard fallback={poster}>
         {ready ? (
           <Suspense fallback={poster}>
-            <Scene finish={finish} mode={mode} progress={progress} />
+            <Scene finish={finish} storyTime={storyTime} />
           </Suspense>
         ) : (
           poster

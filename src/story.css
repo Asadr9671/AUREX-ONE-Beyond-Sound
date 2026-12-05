@@ -1,0 +1,456 @@
+/* One persistent studio. The main element bounds the sticky canvas so it
+   leaves the viewport with the last product chapter. */
+.scroll-film {
+  --stage-height: 100svh;
+  --copy-width: min(38vw, 620px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #0d0e10;
+}
+.stage-track {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.product-stage {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  width: 50%;
+  transform: translateX(var(--stage-offset, 100%));
+  height: var(--stage-height);
+  overflow: hidden;
+}
+.product-stage .viewer {
+  position: relative;
+}
+.product-stage .viewer::before {
+  content: "";
+  position: absolute;
+  inset: 8% -8%;
+  background: radial-gradient(ellipse at 55% 49%, #79766c29, transparent 64%);
+}
+.product-stage .scene,
+.product-stage .model-poster {
+  position: relative;
+}
+.product-stage .model-poster {
+  padding: 7%;
+  object-fit: contain;
+  mask-image: radial-gradient(ellipse closest-side, #000 70%, transparent 115%);
+}
+.scroll-film .hero {
+  background: radial-gradient(
+    ellipse at 80% 42%,
+    #35322c 0%,
+    #161614 37%,
+    #0c0d0e 69%
+  );
+  height: calc(100svh - 76px);
+}
+.scroll-film .hero-content,
+.scroll-film .story-text {
+  max-width: var(--copy-width);
+}
+.scroll-film .hero-foot {
+  z-index: 3;
+}
+.scroll-film .feature-strip {
+  position: relative;
+  z-index: 3;
+}
+.scroll-film .engineering-model {
+  align-self: stretch;
+  height: auto;
+}
+.scroll-film .annotation {
+  right: 5%;
+  bottom: 8%;
+}
+.scroll-film .audio,
+.scroll-film .energy,
+.scroll-film .shop {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 22px;
+  padding-block: clamp(55px, 9vh, 120px);
+}
+.scroll-film .audio > div,
+.scroll-film .energy > div,
+.scroll-film .shop > div {
+  width: var(--copy-width);
+}
+.scroll-film .audio-panel canvas {
+  height: clamp(80px, 13vh, 150px);
+}
+.scroll-film .energy {
+  background: radial-gradient(ellipse at 72% 48%, #1c2a2d, #101314 65%);
+}
+.scroll-film .life {
+  min-height: 100svh;
+  background: #141516;
+}
+.scroll-film .life img {
+  width: 56%;
+  object-position: 69% 50%;
+  mask-image: linear-gradient(to right, #000 68%, transparent);
+}
+.scroll-film .life:before {
+  background: linear-gradient(0deg, #0a0b0daf, transparent 65%);
+}
+.scroll-film .shop {
+  background: radial-gradient(ellipse at 80% 50%, #282724, #101112 65%);
+}
+@media (min-width: 701px), (orientation: landscape) {
+  .scroll-film .sticky {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8%;
+  }
+  .scroll-film .engineering-model {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .scroll-film .story-text {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    width: var(--copy-width);
+  }
+  .scroll-film .energy,
+  .scroll-film .shop {
+    align-items: flex-end;
+  }
+  .scroll-film .energy {
+    background: radial-gradient(ellipse at 28% 48%, #1c2a2d, #101314 65%);
+  }
+  .scroll-film .shop {
+    background: radial-gradient(ellipse at 20% 50%, #282724, #101112 65%);
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  html {
+    scroll-padding-top: calc(clamp(176px, 37svh, 350px) + 12px);
+  }
+  .scroll-film {
+    --stage-height: clamp(176px, 37svh, 350px);
+    --copy-width: 100%;
+  }
+  .product-stage {
+    width: 100%;
+    transform: none;
+    background: radial-gradient(ellipse at 66% 54%, #302f2c, #121314 68%);
+    border-bottom: 1px solid #ffffff15;
+  }
+  .scroll-film .hero {
+    height: max(calc(100svh - 62px), 620px);
+    padding-top: var(--stage-height);
+    padding-bottom: 60px;
+    align-items: center;
+    background: #101112;
+  }
+  .scroll-film .hero-content {
+    margin-top: 0;
+  }
+  .scroll-film .hero h1 {
+    font-size: clamp(3.6rem, 14vw, 6rem);
+  }
+  .scroll-film .sticky {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--stage-height) + 20px);
+    padding-bottom: 22px;
+    justify-content: center;
+  }
+  .scroll-film .engineering-model {
+    order: 1;
+    height: 18px;
+    position: relative;
+  }
+  .scroll-film .annotation {
+    right: auto;
+    bottom: 0;
+    left: 0;
+  }
+  .scroll-film .audio,
+  .scroll-film .energy,
+  .scroll-film .shop {
+    min-height: 100svh;
+    gap: clamp(16px, 2.5svh, 26px);
+    padding-top: calc(var(--stage-height) + 28px);
+    padding-bottom: max(32px, env(safe-area-inset-bottom));
+  }
+  .scroll-film .life {
+    height: auto;
+    padding: calc(var(--stage-height) + 20px) var(--pad) 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 20px;
+    clip-path: none !important;
+  }
+  .scroll-film .life img {
+    width: 100%;
+    position: static;
+    height: auto;
+    aspect-ratio: 3/2;
+    border-radius: 16px;
+    object-fit: contain;
+    transform: none !important;
+    mask-image: none;
+    z-index: auto;
+  }
+  .scroll-film .phase-list {
+    gap: 4px 12px;
+  }
+  .scroll-film .phase-list button {
+    min-height: 44px;
+  }
+  .scroll-film .story-text > p:not(.eyebrow) {
+    line-height: 1.55;
+  }
+  .scroll-film .energy-meter {
+    margin-top: 0;
+  }
+  .scroll-film .swatches {
+    margin-bottom: 20px;
+  }
+  .scroll-film .swatches button,
+  .menu-btn,
+  .bag .quantity button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .bag-link,
+  .scroll-cue,
+  footer a {
+    min-height: 44px;
+  }
+  .scroll-film .scroll-cue {
+    letter-spacing: 0.11em;
+  }
+  .scroll-film .feature-strip span {
+    font-size: clamp(0.64rem, 2.7vw, 0.75rem);
+  }
+  .scroll-film .life h2 {
+    margin-bottom: 0;
+  }
+  .scroll-film .feature-strip {
+    z-index: 1;
+  }
+}
+@media (min-width: 701px) and (max-width: 950px) and (orientation: portrait) {
+  .scroll-film .hero {
+    height: calc(100svh - 76px);
+  }
+  .scroll-film .hero h1 {
+    font-size: 8.9vw;
+  }
+  .scroll-film .sticky {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .scroll-film {
+    --copy-width: 43vw;
+  }
+  .product-stage {
+    width: 50%;
+  }
+  .scroll-film .hero {
+    min-height: 460px;
+  }
+  .scroll-film .sticky {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+  }
+  .scroll-film .engineering {
+    min-height: 850px;
+  }
+  .scroll-film .story-text h2 {
+    font-size: 2.5rem;
+  }
+  .scroll-film .hero h1 {
+    font-size: clamp(3rem, 9vw, 5rem);
+  }
+  .scroll-film .hero-content {
+    margin: 0;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 700px),
+  (pointer: coarse) and (max-width: 950px) and (max-height: 570px) {
+  :is(.product-stage, .phone-shot) .scene canvas {
+    pointer-events: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+  :is(.product-stage, .phone-shot[data-shot="0"]) .scene::after {
+    content: "Swipe to rotate";
+    position: absolute;
+    inset: auto 16px 8px auto;
+    color: #c4c8ce;
+    font:
+      500 0.72rem/1.4 "Space Grotesk Variable",
+      sans-serif;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    animation: phone-orbit-hint 6s both;
+  }
+  :is(.product-stage, .phone-shot[data-shot="0"]) .scene[data-explored]::after {
+    display: none;
+  }
+  .phone-shot .scene:not(:has(canvas[data-orbit-ready]))::after {
+    display: none;
+  }
+}
+@keyframes phone-orbit-hint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
+
+/* Phone chapters own their shot in normal flow, including on short touch screens. */
+html:has(.phone-film) {
+  scroll-padding-top: 12px;
+}
+.phone-film {
+  --copy-width: 100%;
+}
+.phone-film .phone-shot {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 100%;
+  height: clamp(220px, 83vw, 405px);
+  background: radial-gradient(ellipse at 53% 52%, #70665524, transparent 68%);
+}
+.phone-shot .viewer,
+.phone-shot .scene {
+  position: relative;
+}
+.phone-shot .model-poster {
+  object-fit: contain;
+  mask-image: radial-gradient(ellipse, #000 54%, transparent 79%);
+}
+.phone-film .hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  height: auto;
+  min-height: calc(100svh - 62px);
+  padding: 12px var(--pad) 62px;
+  background: radial-gradient(ellipse at 60% 27%, #292724, #101112 58%);
+}
+.phone-film .hero-content {
+  max-width: 100%;
+  margin: 0;
+}
+.phone-film .engineering {
+  height: auto;
+  min-height: 0;
+  background: #121315;
+}
+.phone-engineering,
+.phone-film .section,
+.phone-film .life {
+  padding: clamp(36px, 7vw, 54px) var(--pad);
+  height: auto;
+  min-height: 0;
+}
+.phone-engineering + .phone-engineering {
+  border-top: 1px solid #ffffff18;
+}
+.phone-engineering:nth-child(2) {
+  background: radial-gradient(ellipse at 35% 46%, #192529, #111315 70%);
+}
+.phone-engineering h2 {
+  margin: 0.22em 0 0;
+}
+.phone-engineering > p:not(.eyebrow) {
+  max-width: 42ch;
+}
+.phone-phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.phone-phases a {
+  font-size: 0.82rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 1px solid #494b4d;
+}
+.phone-phases a[aria-current] {
+  border-color: var(--accent);
+  color: #fff;
+}
+.phone-film .section,
+.phone-film .life {
+  gap: 16px;
+  align-items: stretch;
+}
+.phone-film .life {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  clip-path: none !important;
+}
+.phone-film .life img {
+  position: static;
+  z-index: auto;
+  height: auto;
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: contain;
+  border-radius: 16px;
+  mask-image: none;
+  transform: none !important;
+}
+.phone-film .life:before {
+  display: none;
+}
+.phone-film .shop > .phone-shot,
+.phone-film .energy > .phone-shot,
+.phone-film .audio > .phone-shot {
+  width: 100%;
+}
+@media (orientation: landscape) {
+  .phone-film .hero,
+  .phone-engineering,
+  .phone-film .shop {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    align-items: center;
+  }
+  .phone-film .phone-shot {
+    height: clamp(190px, 64svh, 280px);
+  }
+  .phone-engineering .phone-shot {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+  .phone-engineering > :not(.phone-shot) {
+    grid-column: 2;
+  }
+  .phone-film .hero h1 {
+    font-size: clamp(3rem, 8vw, 5rem);
+  }
+}
